@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Martian+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap">
 <style>
 /* Layout: one dark instrument panel. A live trajectory field sits behind an oversized wordmark,
-   then three project bays, each with its own running readout built from the repo's real numbers. */
+   then four project bays, each with its own running readout built from the repo's real numbers. */
 :root{
   color-scheme:dark;
   --ink:#0a0a0b;        /* ground: near-black */
@@ -219,6 +219,11 @@ section.blk{padding-block:clamp(56px,8vw,112px)}
 .meter i.low{background:var(--yellow)}
 .meter u{position:absolute;top:-4px;bottom:-4px;left:35%;width:1px;background:var(--text)}
 .meter-lbl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.px{display:grid;gap:12px}
+.px-row{display:grid;grid-template-columns:11ch minmax(0,1fr) 5ch;gap:10px;align-items:center}
+.px-row b{font:700 18px/1 var(--f-display);font-variant-numeric:tabular-nums;text-align:right}
+.px-row .meter i{transition:width .45s}
+.px-row.dl .meter i{background:var(--yellow)}
 
 /* rules */
 .rules{display:grid;gap:0;border-top:1px solid var(--line)}
@@ -410,6 +415,43 @@ section.blk{padding-block:clamp(56px,8vw,112px)}
         </div>
       </article>
 
+      <article class="bay">
+        <div>
+          <span class="mono path">nikhilll30 / Python</span>
+          <h3 data-scramble>driftless</h3>
+          <p class="desc">A guard for multi-turn image editing. Driftless turns a plain-language edit into a tight region edit on FLUX 3 Image Klein, measures drift outside that region with free local metrics, and repairs or retries until a judge accepts. The eval found raw Klein already drifts very little, so <b>the real win is cost, not drift</b>, and the README says so.</p>
+          <dl class="stats">
+            <div><dt>Cost per edit, all calls included</dt><dd>$0.008</dd></div>
+            <div><dt>Full three-suite eval, dataset included</dt><dd>$1.05</dd></div>
+            <div><dt>Edits followed across suites A to C</dt><dd>100%</dd></div>
+            <div><dt>Hard cap on an eval run</dt><dd>$2</dd></div>
+          </dl>
+          <ul class="chips">
+            <li>FLUX 3 Image Klein</li><li>Haiku 5.5 judge</li><li>DINOv2 + LPIPS + SSIM</li><li>Feathered repair</li><li>Content-addressed cache</li><li>LangGraph</li><li>FastAPI + MCP server</li>
+          </ul>
+          <a class="repo" href="https://github.com/nikhilll30/driftless-public" target="_blank" rel="noopener">Open the repo ↗</a>
+        </div>
+        <div class="read">
+          <div class="read-top">
+            <span class="mono">Pixel-identical outside the box</span>
+            <div class="seg" role="group" aria-label="Eval suite">
+              <button type="button" id="dl-b" aria-pressed="true">Single edits</button>
+              <button type="button" id="dl-c" aria-pressed="false">5-turn chains</button>
+            </div>
+          </div>
+          <div class="px">
+            <div class="px-row"><span class="mono">Raw Klein</span><div class="meter" role="img" id="dl-raw-m" aria-label="Raw Klein"><i id="dl-raw" style="width:44%"></i></div><b id="dl-raw-v">44%</b></div>
+            <div class="px-row dl"><span class="mono">Driftless</span><div class="meter" role="img" id="dl-grd-m" aria-label="Driftless"><i id="dl-grd" style="width:19%"></i></div><b id="dl-grd-v">19%</b></div>
+          </div>
+          <div class="kv">
+            <div><b id="dl-score">8.6 / 8.1</b><span class="mono">Judge score, raw / guarded</span></div>
+            <div><b id="dl-rep">2 of 16</b><span class="mono">Leaks repaired</span></div>
+            <div><b id="dl-cost">$0.009 / $0.010</b><span class="mono">$ per edit</span></div>
+          </div>
+          <p class="note" id="dl-note">First full eval, 2026-12-06, on 16 seeded images. Higher bars mean more edits left everything outside the box bit-for-bit unchanged.</p>
+        </div>
+      </article>
+
       <article class="bay uv">
         <div>
           <span class="mono path">nikhilll30 / Python</span>
@@ -582,6 +624,18 @@ document.querySelectorAll('[data-go]').forEach(function(a){
     $('r-note').innerHTML=d.note+' '+base;
     $('m-luna').setAttribute('aria-pressed',m==='luna');$('m-sol').setAttribute('aria-pressed',m==='sol');}
   $('m-luna').addEventListener('click',function(){show('luna')});$('m-sol').addEventListener('click',function(){show('sol')});show('luna');})();
+
+/* driftless: first full eval, raw Klein vs guarded, from the repo's results table */
+(function(){var data={b:{raw:44,grd:19,score:'8.6 / 8.1',rep:'2 of 16',cost:'$0.009 / $0.010',n:16},
+                      c:{raw:77,grd:50,score:'8.3 / 8.0',rep:'1 of 30',cost:'$0.007 / $0.008',n:30}};
+  function show(k){var d=data[k];
+    $('dl-raw').style.width=d.raw+'%';$('dl-grd').style.width=d.grd+'%';
+    $('dl-raw-v').textContent=d.raw+'%';$('dl-grd-v').textContent=d.grd+'%';
+    $('dl-raw-m').setAttribute('aria-label','Raw Klein: '+d.raw+'% of '+d.n+' edits pixel-identical outside the box');
+    $('dl-grd-m').setAttribute('aria-label','Driftless: '+d.grd+'% of '+d.n+' edits pixel-identical outside the box');
+    $('dl-score').textContent=d.score;$('dl-rep').textContent=d.rep;$('dl-cost').textContent=d.cost;
+    $('dl-b').setAttribute('aria-pressed',k==='b');$('dl-c').setAttribute('aria-pressed',k==='c');}
+  $('dl-b').addEventListener('click',function(){show('b')});$('dl-c').addEventListener('click',function(){show('c')});show('b');})();
 
 /* loop ring */
 (function(){var NS='http://www.w3.org/2000/svg',wrap=$('ring-nodes'),nodes=[],n=30,hold=0;
