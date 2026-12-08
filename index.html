@@ -448,7 +448,7 @@ section.blk{padding-block:clamp(56px,8vw,112px)}
             <div><b id="dl-rep">2 of 16</b><span class="mono">Leaks repaired</span></div>
             <div><b id="dl-cost">$0.009 / $0.010</b><span class="mono">$ per edit</span></div>
           </div>
-          <p class="note" id="dl-note">First full eval, 2026-12-06, on 16 seeded images. Higher bars mean more edits left everything outside the box bit-for-bit unchanged.</p>
+          <p class="note" id="dl-note">First full eval, 2026-12-06: 16 single edits on 16 seeded images. Higher bars mean more edits left everything outside the box bit-for-bit unchanged.</p>
         </div>
       </article>
 
@@ -626,14 +626,14 @@ document.querySelectorAll('[data-go]').forEach(function(a){
   $('m-luna').addEventListener('click',function(){show('luna')});$('m-sol').addEventListener('click',function(){show('sol')});show('luna');})();
 
 /* driftless: first full eval, raw Klein vs guarded, from the repo's results table */
-(function(){var data={b:{raw:44,grd:19,score:'8.6 / 8.1',rep:'2 of 16',cost:'$0.009 / $0.010',n:16},
-                      c:{raw:77,grd:50,score:'8.3 / 8.0',rep:'1 of 30',cost:'$0.007 / $0.008',n:30}};
+(function(){var data={b:{raw:44,grd:19,score:'8.6 / 8.1',rep:'2 of 16',cost:'$0.009 / $0.010',n:16,src:'16 single edits on 16 seeded images'},
+                      c:{raw:77,grd:50,score:'8.3 / 8.0',rep:'1 of 30',cost:'$0.007 / $0.008',n:30,src:'30 edit turns across 6 five-turn chains'}};
   function show(k){var d=data[k];
     $('dl-raw').style.width=d.raw+'%';$('dl-grd').style.width=d.grd+'%';
     $('dl-raw-v').textContent=d.raw+'%';$('dl-grd-v').textContent=d.grd+'%';
     $('dl-raw-m').setAttribute('aria-label','Raw Klein: '+d.raw+'% of '+d.n+' edits pixel-identical outside the box');
     $('dl-grd-m').setAttribute('aria-label','Driftless: '+d.grd+'% of '+d.n+' edits pixel-identical outside the box');
-    $('dl-score').textContent=d.score;$('dl-rep').textContent=d.rep;$('dl-cost').textContent=d.cost;
+    $('dl-note').textContent='First full eval, 2026-12-06: '+d.src+'. Higher bars mean more edits left everything outside the box bit-for-bit unchanged.';$('dl-score').textContent=d.score;$('dl-rep').textContent=d.rep;$('dl-cost').textContent=d.cost;
     $('dl-b').setAttribute('aria-pressed',k==='b');$('dl-c').setAttribute('aria-pressed',k==='c');}
   $('dl-b').addEventListener('click',function(){show('b')});$('dl-c').addEventListener('click',function(){show('c')});show('b');})();
 
